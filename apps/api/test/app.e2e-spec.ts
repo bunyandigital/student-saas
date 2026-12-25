@@ -268,4 +268,141 @@ describe('Student SaaS API (e2e)', () => {
     expect(actions).toContain('FINALIZED');
     expect(actions).toContain('REOPENED');
   });
+
+  it('blocks archiving a guardian who still has an active student', async () => {
+    const student = await api()
+      .post('/api/v1/students')
+      .set('Authorization', 'Bearer ' + tokenA)
+      .send({
+        fullName: 'طالب مرتبط',
+        classGroupId: groupAId,
+        guardian: { fullName: 'ولي أمر مرتبط', phones: [{ phoneNumber: '01077776666', isPrimary: true }] },
+      })
+      .expect(201);
+
+    const guardianId = student.body.guardian.id;
+    const blocked = await api()
+      .post('/api/v1/guardians/' + guardianId + '/archive')
+      .set('Authorization', 'Bearer ' + tokenA)
+      .send({})
+      .expect(409);
+    expect(blocked.body.message).toContain('طالب نشط');
+
+    await api()
+      .post('/api/v1/students/' + student.body.id + '/archive')
+      .set('Authorization', 'Bearer ' + tokenA)
+      .send({})
+      .expect(201);
+
+    await api()
+      .post('/api/v1/guardians/' + guardianId + '/archive')
+      .set('Authorization', 'Bearer ' + tokenA)
+      .send({})
+      .expect(201);
+  });
+
+  it('rejects an assessment score above the category maximum', async () => {
+    const category = await api()
+      .post('/api/v1/assessment-categories')
+      .set('Authorization', 'Bearer ' + tokenA)
+      .send({ classGroupId: groupAId, name: 'واجب', maxScore: 5 })
+      .expect(201);
+
+    const assessment = await api()
+      .post('/api/v1/assessments')
+      .set('Authorization', 'Bearer ' + tokenA)
+      .send({ categoryId: category.body.id, name: 'واجب 1' })
+      .expect(201);
+
+    const rejected = await api()
+      .post('/api/v1/assessments/' + assessment.body.id + '/results')
+      .set('Authorization', 'Bearer ' + tokenA)
+      .send({ results: [{ studentId: studentAId, score: 9 }] })
+      .expect(400);
+    expect(rejected.body.message).toContain('5');
+
+    const accepted = await api()
+      .post('/api/v1/assessments/' + assessment.body.id + '/results')
+      .set('Authorization', 'Bearer ' + tokenA)
+      .send({ results: [{ studentId: studentAId, score: 4.5 }] })
+      .expect(201);
+    expect(accepted.body.results.length).toBe(1);
+
+    const stats = await api()
+      .get('/api/v1/students/' + studentAId + '/assessment-stats')
+      .set('Authorization', 'Bearer ' + tokenA)
+      .expect(200);
+    expect(stats.body.totalResults).toBe(1);
+  });
+
+  it('records NO_RECIPIENT for a student without a guardian phone and still finalizes', async () => {
+    const student = await api()
+      .post('/api/v1/students')
+      .set('Authorization', 'Bearer ' + tokenA)
+      .send({
+        fullName: 'طالب بدون رقم',
+        classGroupId: groupAId,
+        guardian: { fullName: 'ولي أمر بدون رقم', phones: [] },
+      })
+      .expect(201);
+
+    const opened = await api()
+      .post('/api/v1/attendance/sessions')
+      .set('Authorization', 'Bearer ' + tokenA)
+      .send({ classGroupId: groupAId, date: '2026-12-28', confirmOffSchedule: true })
+      .expect(201);
+
+    await api()
+      .post('/api/v1/attendance/sessions/' + opened.body.id + '/mark')
+      .set('Authorization', 'Bearer ' + tokenA)
+      .send({ studentId: student.body.id, status: 'ABSENT' })
+      .expect(201);
+
+    const finalized = await api()
+      .post('/api/v1/attendance/sessions/' + opened.body.id + '/finalize')
+      .set('Authorization', 'Bearer ' + tokenA)
+      .send({ markMissingAsAbsent: true })
+      .expect(201);
+    expect(finalized.body.status).toBe('FINALIZED');
+    expect(finalized.body.sms.noRecipient).toBeGreaterThanOrEqual(1);
+
+    const list = await api()
+      .get('/api/v1/sms/requests?status=NO_RECIPIENT')
+      .set('Authorization', 'Bearer ' + tokenA)
+      .expect(200);
+    expect(list.body.total).toBeGreaterThanOrEqual(1);
+  });
+
+  it('refuses new students in an archived group and supports restore', async () => {
+    const group = await api()
+      .post('/api/v1/class-groups')
+      .set('Authorization', 'Bearer ' + tokenA)
+      .send({ name: 'مجموعة مؤقتة', defaultMonthlyPrice: 200, sessionDays: ['MONDAY'] })
+      .expect(201);
+
+    await api()
+      .post('/api/v1/class-groups/' + group.body.id + '/archive')
+      .set('Authorization', 'Bearer ' + tokenA)
+      .send({})
+      .expect(201);
+
+    const blocked = await api()
+      .post('/api/v1/students')
+      .set('Authorization', 'Bearer ' + tokenA)
+      .send({ fullName: 'طالب جديد', classGroupId: group.body.id, guardian: { fullName: 'ولي أمر' } })
+      .expect(409);
+    expect(blocked.body.message).toContain('مؤرشفة');
+
+    await api()
+      .post('/api/v1/class-groups/' + group.body.id + '/restore')
+      .set('Authorization', 'Bearer ' + tokenA)
+      .send({})
+      .expect(201);
+
+    await api()
+      .post('/api/v1/students')
+      .set('Authorization', 'Bearer ' + tokenA)
+      .send({ fullName: 'طالب جديد', classGroupId: group.body.id, guardian: { fullName: 'ولي أمر' } })
+      .expect(201);
+  });
 });
