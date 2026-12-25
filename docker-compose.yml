@@ -1,0 +1,65 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: student-saas-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-saas}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-saas}
+      POSTGRES_DB: ${POSTGRES_DB:-student_saas}
+      TZ: Africa/Cairo
+    ports:
+      - '${POSTGRES_PORT:-5432}:5432'
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-saas} -d ${POSTGRES_DB:-student_saas}']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+      target: development
+    container_name: student-saas-api
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: postgresql://${POSTGRES_USER:-saas}:${POSTGRES_PASSWORD:-saas}@db:5432/${POSTGRES_DB:-student_saas}?schema=public
+      API_PORT: 3000
+      JWT_SECRET: ${JWT_SECRET:-dev-only-secret-change-me-please-1234567890}
+      JWT_SUPER_SECRET: ${JWT_SUPER_SECRET:-dev-only-super-secret-change-me-1234567890}
+      CORS_ORIGINS: http://localhost:5173,http://localhost:8080
+      DEFAULT_TIMEZONE: Africa/Cairo
+      SMS_PROVIDER: console
+    ports:
+      - '3000:3000'
+    volumes:
+      - ./apps/api/src:/app/apps/api/src
+      - ./apps/api/prisma:/app/apps/api/prisma
+    command: sh -c "npx prisma migrate deploy --schema apps/api/prisma/schema.prisma && npm --prefix apps/api run start:dev"
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      target: development
+    container_name: student-saas-web
+    restart: unless-stopped
+    depends_on:
+      - api
+    environment:
+      VITE_API_URL: http://localhost:3000/api/v1
+    ports:
+      - '5173:5173'
+    volumes:
+      - ./apps/web/src:/app/apps/web/src
+    command: npm --prefix apps/web run dev -- --host 0.0.0.0
+
+volumes:
+  db_data:

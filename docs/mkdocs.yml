@@ -1,0 +1,88 @@
+site_name: منصة إدارة الطلاب — التوثيق
+site_description: توثيق نظام SaaS متعدد المستأجرين لإدارة الطلاب والحضور والمدفوعات للمدرسين في مصر
+site_author: Mohamed Said
+repo_name: bunyandigital/student-saas
+repo_url: https://github.com/bunyandigital/student-saas
+site_url: https://bunyandigital.github.io/student-saas/
+docs_dir: docs
+site_dir: site
+use_directory_urls: true
+
+theme:
+  name: material
+  language: ar
+  direction: rtl
+  palette:
+    - scheme: default
+      primary: teal
+      accent: teal
+      toggle:
+        icon: material/brightness-7
+        name: الوضع الليلي
+    - scheme: slate
+      primary: teal
+      accent: teal
+      toggle:
+        icon: material/brightness-4
+        name: الوضع النهاري
+  features:
+    - navigation.instant
+    - navigation.tracking
+    - navigation.sections
+    - navigation.top
+    - navigation.indexes
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - toc.follow
+
+plugins:
+  - search:
+      lang: ar
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.highlight:
+      anchor_linenums: true
+
+extra_css:
+  - assets/extra.css
+
+nav:
+  - نظرة عامة:
+      - الملخص التنفيذي: index.md
+      - البدء السريع: getting-started.md
+      - خريطة الطريق والحالة: roadmap.md
+  - التصميم:
+      - المعمارية: architecture.md
+      - قاعدة البيانات: database.md
+      - قرارات التصميم: decisions.md
+  - الموديولات:
+      - المصادقة والاشتراك: modules/auth-and-tenants.md
+      - الطلاب وأولياء الأمور: modules/students.md
+      - المدفوعات والفوترة: modules/payments.md
+      - الحضور: modules/attendance.md
+      - الرسائل SMS: modules/sms.md
+      - التقييمات والملاحظات: modules/assessments.md
+      - التقارير ولوحة الإدارة: modules/reports.md
+  - التشغيل:
+      - واجهة المستخدم: frontend.md
+      - مرجع الـAPI: api.md
+      - الاختبارات: testing.md
+      - النشر للإنتاج: deployment.md
+      - حل المشاكل: troubleshooting.md
+  - أعمال:
+      - باقة «المدرس يملك المنصة»: white-label.md
+      - سجل التغييرات: changelog.md

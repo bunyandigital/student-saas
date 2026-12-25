@@ -1,0 +1,28 @@
+{
+  "name": "student-saas",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Multi-tenant student management SaaS for private tutors (Egypt)",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n db,api,web -c gray,blue,green \"npm:dev:db\" \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:db": "node scripts/dev-db.mjs",
+    "dev:api": "npm --prefix apps/api run dev",
+    "dev:web": "npm --prefix apps/web run dev",
+    "build": "npm --prefix apps/api run build && npm --prefix apps/web run build",
+    "test": "npm --prefix apps/api test",
+    "test:e2e": "npm --prefix apps/api run test:e2e",
+    "db:migrate": "npm --prefix apps/api run prisma:migrate",
+    "db:generate": "npm --prefix apps/api run prisma:generate",
+    "db:seed": "npm --prefix apps/api run seed",
+    "db:reset": "npm --prefix apps/api run prisma:reset",
+    "docs:serve": "mkdocs serve -f docs/mkdocs.yml",
+    "docs:build": "mkdocs build -f docs/mkdocs.yml"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0",
+    "embedded-postgres": "19.0.0-beta.20"
+  }
+}

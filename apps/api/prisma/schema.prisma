@@ -1,0 +1,641 @@
+// ============================================================================
+// Student Management SaaS — Database Design (Stable, Approved)
+// المرجع: PRD-Student-Management-SaaS-v1.md + 01-Architecture-Planning-v1.md
+// هذا الملف نتاج مرحلة "Database Design" فقط — للمراجعة والاعتماد.
+// التوليد الفعلي (migrate/generate) يحدث في مرحلة Project Foundation.
+// ============================================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================================
+// SECTION 1 — Identity & Tenant Root
+// ============================================================================
+
+enum TenantStatus {
+  TRIAL
+  ACTIVE
+  GRACE
+  RESTRICTED
+  ARCHIVED
+}
+
+model Tenant {
+  id           String       @id @default(uuid(7)) @db.Uuid
+  name         String
+  status       TenantStatus @default(TRIAL)
+
+  restrictedAt DateTime?    @map("restricted_at")
+  archivedAt   DateTime?    @map("archived_at")
+
+  createdAt    DateTime     @default(now()) @map("created_at") // = Anniversary Date دائمًا
+  updatedAt    DateTime     @updatedAt @map("updated_at")
+
+  settings              TenantSettings?
+  users                 User[]
+  classGroups           ClassGroup[]
+  classGroupSessionDays ClassGroupSessionDay[]
+  guardians             Guardian[]
+  guardianPhones        GuardianPhone[]
+  students              Student[]
+  paymentRecords        PaymentRecord[]
+  billingRecords        BillingRecord[]
+  attendanceSessions    AttendanceSession[]
+  attendanceRecords     AttendanceRecord[]
+  auditLogs             AuditLog[]
+  smsTypeSettings       SmsTypeSetting[]
+  smsRequests           SmsRequest[]
+  smsAttempts           SmsAttempt[]
+  assessmentCategories  AssessmentCategory[]
+  assessments           Assessment[]
+  assessmentResults     AssessmentResult[]
+  notes                 Note[]
+
+  @@map("tenants")
+  @@index([status])
+  @@index([status, restrictedAt])
+}
+
+enum StudentBillingCycleType {
+  CALENDAR_MONTH
+  STUDENT_ANNIVERSARY
+}
+
+enum SmsMode {
+  TEST
+  REAL
+}
+
+model TenantSettings {
+  id       String @id @default(uuid(7)) @db.Uuid
+  tenantId String @unique @map("tenant_id") @db.Uuid
+  tenant   Tenant @relation(fields: [tenantId], references: [id])
+
+  gracePeriodDays                  Int                      @default(5) @map("grace_period_days")
+  archiveAfterRestrictedDays       Int                      @default(180) @map("archive_after_restricted_days")
+  studentBillingCycleType          StudentBillingCycleType  @default(CALENDAR_MONTH) @map("student_billing_cycle_type")
+  blockAttendanceForUnpaidStudents Boolean                  @default(false) @map("block_attendance_for_unpaid_students")
+  attendanceEditWindowDays         Int                      @default(3) @map("attendance_edit_window_days")
+  smsMode                          SmsMode                  @default(TEST) @map("sms_mode")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("tenant_settings")
+}
+
+enum UserRole {
+  OWNER
+}
+
+model User {
+  id           String   @id @default(uuid(7)) @db.Uuid
+  tenantId     String   @unique @map("tenant_id") @db.Uuid // ⚠️ قيد مؤقت — يُحذف عند دعم تعدد المستخدمين
+  tenant       Tenant   @relation(fields: [tenantId], references: [id])
+
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  fullName     String?  @map("full_name")
+  role         UserRole @default(OWNER)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  markedPaymentRecords     PaymentRecord[]
+  finalizedSessions        AttendanceSession[]  @relation("SessionFinalizedBy")
+  reopenedSessions         AttendanceSession[]  @relation("SessionReopenedBy")
+  markedAttendanceRecords  AttendanceRecord[]   @relation("AttendanceMarkedBy")
+  auditLogs                AuditLog[]
+  notes                    Note[]
+
+  @@map("users")
+}
+
+model SuperAdminUser {
+  id           String  @id @default(uuid(7)) @db.Uuid
+  email        String  @unique
+  passwordHash String  @map("password_hash")
+  fullName     String? @map("full_name")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  confirmedBillingRecords BillingRecord[]
+
+  @@map("super_admin_users")
+}
+
+// ============================================================================
+// SECTION 2 — Students / Guardians / Class Groups
+// ============================================================================
+
+enum DayOfWeek {
+  SUNDAY
+  MONDAY
+  TUESDAY
+  WEDNESDAY
+  THURSDAY
+  FRIDAY
+  SATURDAY
+}
+
+model ClassGroup {
+  id                  String    @id @default(uuid(7)) @db.Uuid
+  tenantId            String    @map("tenant_id") @db.Uuid
+  tenant              Tenant    @relation(fields: [tenantId], references: [id])
+
+  name                String
+  defaultMonthlyPrice Decimal   @map("default_monthly_price") @db.Decimal(10, 2)
+
+  archivedAt DateTime? @map("archived_at")
+  createdAt  DateTime  @default(now()) @map("created_at")
+  updatedAt  DateTime  @updatedAt @map("updated_at")
+
+  sessionDays          ClassGroupSessionDay[]
+  students             Student[]
+  attendanceSessions   AttendanceSession[]
+  assessmentCategories AssessmentCategory[]
+
+  @@map("class_groups")
+  @@index([tenantId])
+  @@index([tenantId, archivedAt])
+}
+
+model ClassGroupSessionDay {
+  id           String     @id @default(uuid(7)) @db.Uuid
+  tenantId     String     @map("tenant_id") @db.Uuid
+  tenant       Tenant     @relation(fields: [tenantId], references: [id])
+
+  classGroupId String     @map("class_group_id") @db.Uuid
+  classGroup   ClassGroup @relation(fields: [classGroupId], references: [id])
+
+  dayOfWeek DayOfWeek @map("day_of_week")
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("class_group_session_days")
+  @@unique([classGroupId, dayOfWeek])
+  @@index([tenantId])
+  @@index([tenantId, dayOfWeek])
+}
+
+model Guardian {
+  id       String @id @default(uuid(7)) @db.Uuid
+  tenantId String @map("tenant_id") @db.Uuid
+  tenant   Tenant @relation(fields: [tenantId], references: [id])
+
+  fullName String @map("full_name")
+
+  archivedAt DateTime? @map("archived_at")
+  // قيد "لا أرشفة مع طالب نشط مرتبط" (PRD 5.2) يُفرض في Service Layer، ليس هنا
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  students Student[]
+  phones   GuardianPhone[]
+
+  @@map("guardians")
+  @@index([tenantId])
+}
+
+model GuardianPhone {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  tenantId   String   @map("tenant_id") @db.Uuid
+  tenant     Tenant   @relation(fields: [tenantId], references: [id])
+
+  guardianId String   @map("guardian_id") @db.Uuid
+  guardian   Guardian @relation(fields: [guardianId], references: [id])
+
+  phoneNumber String  @map("phone_number")
+  label       String?
+  isPrimary   Boolean @default(false) @map("is_primary")
+  // ⚠️ "رقم أساسي واحد فقط لكل Guardian" يُفرض عبر Partial Unique Index (SQL خام)
+  // أو تحقق Service Layer — يُحسم في مرحلة Foundation.
+
+  archivedAt DateTime? @map("archived_at")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("guardian_phones")
+  @@index([tenantId])
+  @@index([guardianId])
+  @@index([guardianId, isPrimary])
+}
+
+model Student {
+  id           String     @id @default(uuid(7)) @db.Uuid
+  tenantId     String     @map("tenant_id") @db.Uuid
+  tenant       Tenant     @relation(fields: [tenantId], references: [id])
+
+  fullName     String     @map("full_name")
+
+  classGroupId String     @map("class_group_id") @db.Uuid
+  classGroup   ClassGroup @relation(fields: [classGroupId], references: [id])
+
+  guardianId String   @map("guardian_id") @db.Uuid
+  guardian   Guardian @relation(fields: [guardianId], references: [id])
+
+  archivedAt DateTime? @map("archived_at")
+  // لا يوجد أي عمود لحالة الدفع هنا — تُحسب دائمًا من PaymentRecord (قرار المهمة 3)
+
+  createdAt DateTime @default(now()) @map("created_at") // = تاريخ الانضمام / Anniversary الطالب
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  paymentRecords    PaymentRecord[]
+  attendanceRecords AttendanceRecord[]
+  smsRequests       SmsRequest[]
+  assessmentResults AssessmentResult[]
+  notes             Note[]
+
+  @@map("students")
+  @@index([tenantId])
+  @@index([tenantId, classGroupId])
+  @@index([tenantId, archivedAt])
+  @@index([guardianId])
+}
+
+// ============================================================================
+// SECTION 3 — Payments (5.3أ) & Billing (5.3ب) — منفصلان تمامًا عمدًا
+// ============================================================================
+
+model PaymentRecord {
+  id       String @id @default(uuid(7)) @db.Uuid
+  tenantId String @map("tenant_id") @db.Uuid
+  tenant   Tenant @relation(fields: [tenantId], references: [id])
+
+  studentId String  @map("student_id") @db.Uuid
+  student   Student @relation(fields: [studentId], references: [id])
+
+  amount Decimal @db.Decimal(10, 2)
+
+  cyclePeriodStart DateTime @map("cycle_period_start")
+  cyclePeriodEnd   DateTime @map("cycle_period_end")
+
+  markedByUserId String @map("marked_by_user_id") @db.Uuid
+  markedByUser   User   @relation(fields: [markedByUserId], references: [id])
+
+  createdAt DateTime @default(now()) @map("created_at") // = paidAt الفعلي
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("payment_records")
+  @@unique([studentId, cyclePeriodStart])
+  @@index([tenantId])
+  @@index([tenantId, cyclePeriodStart])
+  @@index([studentId])
+}
+
+enum BillingRecordStatus {
+  PENDING
+  CONFIRMED
+}
+
+model BillingRecord {
+  id       String @id @default(uuid(7)) @db.Uuid
+  tenantId String @map("tenant_id") @db.Uuid
+  tenant   Tenant @relation(fields: [tenantId], references: [id])
+
+  periodStart DateTime @map("period_start")
+  periodEnd   DateTime @map("period_end")
+
+  activeStudentCount Int     @map("active_student_count")
+  pricePerStudent    Decimal @map("price_per_student") @db.Decimal(10, 2)
+  amountDue          Decimal @map("amount_due") @db.Decimal(10, 2)
+
+  status             BillingRecordStatus @default(PENDING)
+  confirmedAt        DateTime?           @map("confirmed_at")
+  confirmedByAdminId String?             @map("confirmed_by_admin_id") @db.Uuid
+  confirmedByAdmin   SuperAdminUser?     @relation(fields: [confirmedByAdminId], references: [id])
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("billing_records")
+  @@unique([tenantId, periodStart])
+  @@index([tenantId])
+  @@index([status])
+}
+
+// ============================================================================
+// SECTION 4 — Attendance (5.4)
+// ============================================================================
+
+enum AttendanceSessionStatus {
+  DRAFT
+  FINALIZED
+}
+
+model AttendanceSession {
+  id       String @id @default(uuid(7)) @db.Uuid
+  tenantId String @map("tenant_id") @db.Uuid
+  tenant   Tenant @relation(fields: [tenantId], references: [id])
+
+  classGroupId String     @map("class_group_id") @db.Uuid
+  classGroup   ClassGroup @relation(fields: [classGroupId], references: [id])
+
+  sessionDate DateTime                @map("session_date") @db.Date
+  status      AttendanceSessionStatus @default(DRAFT)
+
+  finalizedAt       DateTime? @map("finalized_at")
+  finalizedByUserId String?   @map("finalized_by_user_id") @db.Uuid
+  finalizedByUser   User?     @relation("SessionFinalizedBy", fields: [finalizedByUserId], references: [id])
+
+  reopenedAt       DateTime? @map("reopened_at")
+  reopenedByUserId String?   @map("reopened_by_user_id") @db.Uuid
+  reopenedByUser   User?     @relation("SessionReopenedBy", fields: [reopenedByUserId], references: [id])
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  records AttendanceRecord[]
+
+  @@map("attendance_sessions")
+  @@unique([classGroupId, sessionDate])
+  @@index([tenantId])
+  @@index([tenantId, sessionDate])
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  LATE
+}
+
+model AttendanceRecord {
+  id       String @id @default(uuid(7)) @db.Uuid
+  tenantId String @map("tenant_id") @db.Uuid
+  tenant   Tenant @relation(fields: [tenantId], references: [id])
+
+  attendanceSessionId String            @map("attendance_session_id") @db.Uuid
+  attendanceSession   AttendanceSession @relation(fields: [attendanceSessionId], references: [id])
+
+  studentId String  @map("student_id") @db.Uuid
+  student   Student @relation(fields: [studentId], references: [id])
+
+  status AttendanceStatus
+
+  markedByUserId String @map("marked_by_user_id") @db.Uuid
+  markedByUser   User   @relation("AttendanceMarkedBy", fields: [markedByUserId], references: [id])
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("attendance_records")
+  @@unique([attendanceSessionId, studentId])
+  @@index([tenantId])
+  @@index([studentId])
+}
+
+// ============================================================================
+// SECTION 5 — Audit Log (عام، يُستدعى من كل Module)
+// ============================================================================
+
+enum AuditEntityType {
+  STUDENT
+  GUARDIAN
+  GUARDIAN_PHONE
+  CLASS_GROUP
+  CLASS_GROUP_SESSION_DAY
+  PAYMENT_RECORD
+  ATTENDANCE_SESSION
+  ATTENDANCE_RECORD
+  ASSESSMENT_CATEGORY
+  ASSESSMENT
+  ASSESSMENT_RESULT
+  NOTE
+  SMS_REQUEST
+  TENANT_SETTINGS
+}
+
+// بروتوكول ثوابت إلزامي لعمود action (يُنفَّذ ككود في CommonModule، وليس Enum هنا):
+// CREATED | UPDATED | ARCHIVED | RESTORED | STATUS_CHANGED | FINALIZED | REOPENED | MARKED_PAID
+model AuditLog {
+  id       String @id @default(uuid(7)) @db.Uuid
+  tenantId String @map("tenant_id") @db.Uuid
+  tenant   Tenant @relation(fields: [tenantId], references: [id])
+
+  userId String @map("user_id") @db.Uuid
+  user   User   @relation(fields: [userId], references: [id])
+
+  entityType AuditEntityType @map("entity_type")
+  entityId   String          @map("entity_id") @db.Uuid // Polymorphic — بلا FK حقيقي
+
+  action String
+
+  oldValue Json? @map("old_value")
+  newValue Json? @map("new_value")
+  reason   String?
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("audit_logs")
+  @@index([tenantId])
+  @@index([tenantId, entityType, entityId])
+  @@index([tenantId, createdAt])
+}
+
+// ============================================================================
+// SECTION 6 — SMS (5.5)
+// ============================================================================
+
+enum SmsMessageType {
+  ABSENCE
+  LATE
+  PAYMENT_REMINDER
+  GENERAL_ANNOUNCEMENT
+}
+
+enum SmsSendMode {
+  OFF
+  MANUAL
+  AUTOMATIC
+}
+
+model SmsTypeSetting {
+  id       String @id @default(uuid(7)) @db.Uuid
+  tenantId String @map("tenant_id") @db.Uuid
+  tenant   Tenant @relation(fields: [tenantId], references: [id])
+
+  messageType SmsMessageType @map("message_type")
+  mode        SmsSendMode
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("sms_type_settings")
+  @@unique([tenantId, messageType])
+  @@index([tenantId])
+}
+
+enum SmsRequestSource {
+  ATTENDANCE_SESSION
+  PAYMENT_REMINDER_MANUAL
+  GENERAL_ANNOUNCEMENT_MANUAL
+}
+
+enum SmsRequestStatus {
+  PENDING
+  SENT
+  FAILED
+  NO_RECIPIENT
+  CANCELLED
+}
+
+model SmsRequest {
+  id       String @id @default(uuid(7)) @db.Uuid
+  tenantId String @map("tenant_id") @db.Uuid
+  tenant   Tenant @relation(fields: [tenantId], references: [id])
+
+  studentId String  @map("student_id") @db.Uuid
+  student   Student @relation(fields: [studentId], references: [id])
+
+  targetPhone String? @map("target_phone")
+
+  messageType SmsMessageType @map("message_type")
+  messageBody String         @map("message_body")
+
+  sourceType SmsRequestSource @map("source_type")
+  sourceId   String           @map("source_id") @db.Uuid // Polymorphic
+
+  status     SmsRequestStatus @default(PENDING)
+  isTestMode Boolean          @default(false) @map("is_test_mode")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  attempts SmsAttempt[]
+
+  @@map("sms_requests")
+  @@unique([sourceType, sourceId, studentId, messageType])
+  @@index([tenantId])
+  @@index([tenantId, status])
+  @@index([status])
+  @@index([studentId]) // ⚠️ أُضيف في مراجعة المهمة 7
+}
+
+model SmsAttempt {
+  id       String @id @default(uuid(7)) @db.Uuid
+  tenantId String @map("tenant_id") @db.Uuid
+  tenant   Tenant @relation(fields: [tenantId], references: [id])
+
+  smsRequestId String     @map("sms_request_id") @db.Uuid
+  smsRequest   SmsRequest @relation(fields: [smsRequestId], references: [id])
+
+  attemptNumber Int     @map("attempt_number")
+  succeeded     Boolean
+
+  providerName String? @map("provider_name")
+  providerRef  String? @map("provider_ref")
+  errorMessage String? @map("error_message")
+
+  attemptedAt DateTime @default(now()) @map("attempted_at")
+
+  @@map("sms_attempts")
+  @@unique([smsRequestId, attemptNumber])
+  @@index([tenantId])
+  @@index([smsRequestId])
+}
+
+// ============================================================================
+// SECTION 7 — Assessments & Notes (5.6)
+// ============================================================================
+
+model AssessmentCategory {
+  id       String @id @default(uuid(7)) @db.Uuid
+  tenantId String @map("tenant_id") @db.Uuid
+  tenant   Tenant @relation(fields: [tenantId], references: [id])
+
+  classGroupId String     @map("class_group_id") @db.Uuid
+  classGroup   ClassGroup @relation(fields: [classGroupId], references: [id])
+
+  name                String
+  maxScore            Decimal @map("max_score") @db.Decimal(6, 2)
+  color               String?
+  icon                String?
+  includeInStatistics Boolean @default(true) @map("include_in_statistics")
+
+  archivedAt DateTime? @map("archived_at")
+  createdAt  DateTime  @default(now()) @map("created_at")
+  updatedAt  DateTime  @updatedAt @map("updated_at")
+
+  assessments Assessment[]
+
+  @@map("assessment_categories")
+  @@index([tenantId])
+  @@index([classGroupId])
+  @@index([tenantId, archivedAt])
+}
+
+model Assessment {
+  id       String @id @default(uuid(7)) @db.Uuid
+  tenantId String @map("tenant_id") @db.Uuid
+  tenant   Tenant @relation(fields: [tenantId], references: [id])
+
+  categoryId String              @map("category_id") @db.Uuid
+  category   AssessmentCategory  @relation(fields: [categoryId], references: [id])
+
+  name           String
+  assessmentDate DateTime? @map("assessment_date") @db.Date // اختياري، fallback: createdAt
+
+  archivedAt DateTime? @map("archived_at")
+  createdAt  DateTime  @default(now()) @map("created_at")
+  updatedAt  DateTime  @updatedAt @map("updated_at")
+
+  results AssessmentResult[]
+
+  @@map("assessments")
+  @@index([tenantId])
+  @@index([categoryId])
+  @@index([tenantId, archivedAt])
+}
+
+model AssessmentResult {
+  id       String @id @default(uuid(7)) @db.Uuid
+  tenantId String @map("tenant_id") @db.Uuid
+  tenant   Tenant @relation(fields: [tenantId], references: [id])
+
+  assessmentId String     @map("assessment_id") @db.Uuid
+  assessment   Assessment @relation(fields: [assessmentId], references: [id])
+
+  studentId String  @map("student_id") @db.Uuid
+  student   Student @relation(fields: [studentId], references: [id])
+
+  score Decimal @db.Decimal(6, 2)
+
+  archivedAt DateTime? @map("archived_at") // أُقرَّ في حل التعارض (PRD 5.6 يفوز على ملخص Architecture)
+  createdAt  DateTime  @default(now()) @map("created_at")
+  updatedAt  DateTime  @updatedAt @map("updated_at")
+
+  @@map("assessment_results")
+  @@unique([assessmentId, studentId])
+  @@index([tenantId])
+  @@index([studentId])
+}
+
+model Note {
+  id       String @id @default(uuid(7)) @db.Uuid
+  tenantId String @map("tenant_id") @db.Uuid
+  tenant   Tenant @relation(fields: [tenantId], references: [id])
+
+  studentId String  @map("student_id") @db.Uuid
+  student   Student @relation(fields: [studentId], references: [id])
+
+  authorUserId String @map("author_user_id") @db.Uuid
+  authorUser   User   @relation(fields: [authorUserId], references: [id])
+
+  content String
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("notes")
+  @@index([tenantId])
+  @@index([studentId])
+}
