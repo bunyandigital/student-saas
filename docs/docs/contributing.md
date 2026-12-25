@@ -149,3 +149,75 @@ it('isolates the new module between tenants', async () => {
 | إنشاء فاتورة في كل قراءة | فواتير مكررة | `upsert` + قيد فريد + معالجة `P2002` |
 | إرسال SMS من الـController | رسائل مكررة/بطيئة | أنشئ `SmsRequest` وسيب الـWorker |
 | مقارنة `Decimal` كـnumber | أخطاء تقريب في المبالغ | `Number(x)` عند العرض فقط، `Prisma.Decimal` في الحساب |
+
+## 5. التكامل المستمر (CI) — جاهز للإضافة
+
+التوكن المستخدم في البناء كان محدود الصلاحيات (`public_repo` بدون `workflow`)، فملف الـCI مش مرفوع.
+لإضافته: أنشئ توكن بصلاحية `workflow` أو أضف الملف من واجهة GitHub مباشرة.
+
+`.github/workflows/ci.yml`:
+
+```yaml
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: saas
+          POSTGRES_PASSWORD: saas
+          POSTGRES_DB: student_saas
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U saas"
+          --health-interval 5s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgresql://saas:saas@localhost:5432/student_saas?schema=public
+      JWT_SECRET: ci-secret
+      JWT_SUPER_SECRET: ci-super-secret
+      SMS_WORKER_ENABLED: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - working-directory: apps/api
+        run: npm install --no-audit --no-fund
+      - working-directory: apps/api
+        run: npx prisma generate && npx prisma migrate deploy
+      - working-directory: apps/api
+        run: npx tsc --noEmit && npm test && npm run test:e2e
+
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - working-directory: apps/web
+        run: npm install --no-audit --no-fund
+      - working-directory: apps/web
+        run: npm run build
+
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install mkdocs-material
+      - run: mkdocs build -f docs/mkdocs.yml --strict
+```
+
+الملف متجرب محليًا: نفس الأوامر بتشتغل، و`mkdocs build --strict` بينجح بدون تحذيرات.
