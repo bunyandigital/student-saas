@@ -18,9 +18,20 @@ Database-Design-Diagrams-*.md, schema-1-*.txt (Prisma), schema-09*.txt (DBML), 0
 - [~] Modules written (not yet compiled): auth, tenants, audit, students, guardians, class-groups.
 - [x] Backend complete (phases 4-9) + 8 e2e tests green + seed script.
 - [x] Frontend (phase 10): all pages built, tsc clean, vite build + PWA service worker OK.
-- [ ] Docs site (MkDocs Arabic RTL) + GitHub repo + Pages deploy.
-- [ ] Phase 11 deployment guide + executive summary page.
-- [ ] Visual check of the UI with the cloud browser + screenshots for docs.
+- [x] Docs site (MkDocs Arabic RTL, 18 pages) + GitHub repo + Pages live.
+- [x] Phase 11 deployment guide + executive summary page.
+- [x] Visual check with real Chrome screenshots at 390/1280 + 4 UI fixes.
+- [x] 17 unit tests (dates/billing) + 8 e2e, all green.
+- [x] CI workflow (.github/workflows/ci.yml): api build+tests, web build, docs --strict.
+- [ ] Remaining this week: final review pass, executive summary refresh on Friday, revoke the
+      temporary GitHub token (ghp_ in /tmp/gh-token + ~/.git-credentials) at the end.
+
+## Repo / deploy facts
+- GitHub repo: https://github.com/bunyandigital/student-saas (public, main branch)
+- Docs: https://bunyandigital.github.io/student-saas/ (gh-pages branch, .nojekyll)
+- Push method: token in /tmp/gh-token; `git push https://github.com/bunyandigital/student-saas.git main:main`
+- Docs deploy: mkdocs build -f docs/mkdocs.yml then copy docs/site to /tmp/docs-deploy and force-push to gh-pages.
+- Local stack for tests: PGDATA_DIR=/tmp/pgdata node scripts/dev-db.mjs & then npx ts-node -T src/main.ts &
 
 ## Decisions taken (mirror into docs/docs/decisions.md at the end of each phase)
 1. npm workspaces dropped -> two independent apps (apps/api, apps/web) with root scripts. Reason: npm
