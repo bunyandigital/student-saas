@@ -37,6 +37,8 @@ label { display: block; font-size: 13px; color: #475569; margin-bottom: 4px; fon
 .brand-logo { width: 34px; height: 34px; border-radius: 10px; background: #14b8a6; display: flex; align-items: center; justify-content: center; font-weight: 800; color: #042f2e; }
 .brand-name { font-weight: 800; font-size: 16px; }
 .brand-sub { font-size: 12px; color: #94a3b8; }
+.nav-dot { width: 6px; height: 6px; border-radius: 999px; background: #64748b; display: inline-block; }
+.nav-link.active .nav-dot { background: #ffffff; }
 .nav-link { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; color: #cbd5e1; font-size: 14px; font-weight: 600; }
 .nav-link:hover { background: #1e293b; color: #ffffff; }
 .nav-link.active { background: #0f766e; color: #ffffff; }
@@ -103,9 +105,13 @@ label { display: block; font-size: 13px; color: #475569; margin-bottom: 4px; fon
   .mobile-nav { display: flex; position: fixed; bottom: 0; right: 0; left: 0; background: #ffffff; border-top: 1px solid #e2e8f0; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); z-index: 40; }
   .mobile-nav a { flex: 1; text-align: center; font-size: 11px; font-weight: 700; color: #64748b; padding: 6px 2px; border-radius: 8px; }
   .mobile-nav a.active { color: #0f766e; background: #f0fdfa; }
-  .table { font-size: 13px; }
+  .table { font-size: 13px; display: block; overflow-x: auto; white-space: nowrap; }
+  .table thead, .table tbody { display: table; width: 100%; }
   .page-title { font-size: 19px; }
 }
 @media (max-width: 520px) {
-  .grid.cols-2, .grid.cols-3, .grid.cols-4 { grid-template-columns: 1fr; }
+  .grid.cols-3, .grid.cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid.cols-2 { grid-template-columns: 1fr; }
+  .stat-value { font-size: 21px; }
+  .stat { padding: 11px; }
 }

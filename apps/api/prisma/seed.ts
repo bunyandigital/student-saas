@@ -1,5 +1,6 @@
 import { PrismaClient, DayOfWeek, SmsMessageType, SmsSendMode, AttendanceStatus } from '@prisma/client';
 import * as bcrypt from 'bcryptjs';
+import { startOfLocalMonth, startOfNextLocalMonth } from '../src/common/utils/dates';
 
 const prisma = new PrismaClient();
 
@@ -111,8 +112,8 @@ async function main() {
   });
 
   const now = new Date();
-  const cycleStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
-  const cycleEnd = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1));
+  const cycleStart = startOfLocalMonth(now);
+  const cycleEnd = startOfNextLocalMonth(now);
   for (const student of students.slice(0, 3)) {
     await prisma.paymentRecord.create({
       data: {

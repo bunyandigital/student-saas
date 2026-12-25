@@ -2,14 +2,14 @@ import { NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
 
 const NAV = [
-  { to: '/', label: 'الرئيسية', icon: '📊', end: true },
-  { to: '/students', label: 'الطلاب', icon: '🎓' },
-  { to: '/groups', label: 'المجموعات', icon: '👥' },
-  { to: '/attendance', label: 'الحضور', icon: '✅' },
-  { to: '/payments', label: 'المدفوعات', icon: '💳' },
-  { to: '/assessments', label: 'التقييمات', icon: '📝' },
-  { to: '/sms', label: 'الرسائل', icon: '✉️' },
-  { to: '/settings', label: 'الإعدادات', icon: '⚙️' },
+  { to: '/', label: 'الرئيسية', end: true },
+  { to: '/students', label: 'الطلاب' },
+  { to: '/groups', label: 'المجموعات' },
+  { to: '/attendance', label: 'الحضور' },
+  { to: '/payments', label: 'المدفوعات' },
+  { to: '/assessments', label: 'التقييمات' },
+  { to: '/sms', label: 'الرسائل' },
+  { to: '/settings', label: 'الإعدادات' },
 ];
 
 const MOBILE = [NAV[0], NAV[1], NAV[3], NAV[4], NAV[7]];
@@ -31,7 +31,7 @@ export function Layout() {
         </div>
         {NAV.map((item) => (
           <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => 'nav-link' + (isActive ? ' active' : '')}>
-            <span>{item.icon}</span>
+            <span className="nav-dot" />
             <span>{item.label}</span>
           </NavLink>
         ))}
@@ -51,7 +51,6 @@ export function Layout() {
       <nav className="mobile-nav">
         {MOBILE.map((item) => (
           <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => (isActive ? 'active' : '')}>
-            <div>{item.icon}</div>
             <div>{item.label}</div>
           </NavLink>
         ))}
