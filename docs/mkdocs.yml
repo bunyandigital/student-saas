@@ -85,4 +85,5 @@ nav:
       - حل المشاكل: troubleshooting.md
   - أعمال:
       - باقة «المدرس يملك المنصة»: white-label.md
+      - دليل المطوّر: contributing.md
       - سجل التغييرات: changelog.md

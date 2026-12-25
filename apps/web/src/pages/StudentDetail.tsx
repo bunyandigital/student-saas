@@ -82,7 +82,7 @@ export function StudentDetailPage() {
             {timeline.events.length === 0 && <p className="muted">مفيش أحداث بعد.</p>}
             {timeline.events.map((event: any, index: number) => (
               <div key={index} className="row" style={{ borderBottom: '1px solid #f1f5f9', paddingBottom: 8 }}>
-                <span className="badge blue">{event.type}</span>
+                <span className="badge blue">{({ ATTENDANCE: 'حضور', ASSESSMENT: 'تقييم', NOTE: 'ملاحظة', PAYMENT: 'دفعة' } as Record<string, string>)[event.type] ?? event.type}</span>
                 <div style={{ flex: 1 }}>
                   <div style={{ fontWeight: 700 }}>{event.title}</div>
                   <div className="muted">{event.detail}</div>
