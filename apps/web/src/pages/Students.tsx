@@ -6,23 +6,30 @@ export function StudentsPage() {
   const [data, setData] = useState<any>({ items: [], total: 0 });
   const [groups, setGroups] = useState<any[]>([]);
   const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({ fullName: '', classGroupId: '', guardianName: '', guardianPhone: '' });
 
   const load = async () => {
     try {
-      const response = await api.get('/students', { params: { search: search || undefined, limit: 50 } });
+      const response = await api.get('/students', { params: { search: search || undefined, page, limit: 20 } });
       setData(response.data);
     } catch (caught) {
       setError(errorMessage(caught));
+    } finally {
+      setLoading(false);
     }
   };
 
   useEffect(() => {
-    void load();
     api.get('/class-groups').then((response) => setGroups(response.data.items)).catch(() => undefined);
   }, []);
+
+  useEffect(() => {
+    void load();
+  }, [page]);
 
   const create = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -59,14 +66,25 @@ export function StudentsPage() {
       <div className="card">
         <div className="row" style={{ marginBottom: 12 }}>
           <input
+            aria-label="ابحث بالاسم أو رقم ولي الأمر"
             placeholder="ابحث بالاسم أو رقم ولي الأمر"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             onKeyDown={(event) => event.key === 'Enter' && load()}
           />
-          <button className="btn secondary" onClick={load}>بحث</button>
+          <button
+            className="btn secondary"
+            onClick={() => {
+              if (page === 1) void load();
+              else setPage(1);
+            }}
+          >
+            بحث
+          </button>
         </div>
-        {data.items.length === 0 ? (
+        {loading ? (
+          <p className="muted">جارٍ تحميل الطلاب…</p>
+        ) : data.items.length === 0 ? (
           <p className="muted">مفيش طلاب مسجلين لسه.</p>
         ) : (
           <table className="table">
@@ -86,6 +104,17 @@ export function StudentsPage() {
             </tbody>
           </table>
         )}
+        {!loading && data.totalPages > 1 && (
+          <div className="pager">
+            <button className="btn small secondary" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+              السابق
+            </button>
+            <span className="muted">صفحة {data.page} من {data.totalPages}</span>
+            <button className="btn small secondary" disabled={page >= data.totalPages} onClick={() => setPage(page + 1)}>
+              التالي
+            </button>
+          </div>
+        )}
       </div>
 
       {showForm && (
@@ -93,12 +122,12 @@ export function StudentsPage() {
           <form className="modal" onClick={(event) => event.stopPropagation()} onSubmit={create}>
             <h2 className="card-title">طالب جديد</h2>
             <div className="field">
-              <label>اسم الطالب</label>
-              <input value={form.fullName} onChange={(event) => setForm({ ...form, fullName: event.target.value })} required />
+              <label htmlFor="f-students-1">اسم الطالب</label>
+              <input id="f-students-1" value={form.fullName} onChange={(event) => setForm({ ...form, fullName: event.target.value })} required />
             </div>
             <div className="field">
-              <label>المجموعة</label>
-              <select value={form.classGroupId} onChange={(event) => setForm({ ...form, classGroupId: event.target.value })} required>
+              <label htmlFor="f-students-2">المجموعة</label>
+              <select id="f-students-2" value={form.classGroupId} onChange={(event) => setForm({ ...form, classGroupId: event.target.value })} required>
                 <option value="">اختر المجموعة</option>
                 {groups.map((group) => (
                   <option key={group.id} value={group.id}>{group.name}</option>
@@ -106,12 +135,12 @@ export function StudentsPage() {
               </select>
             </div>
             <div className="field">
-              <label>اسم ولي الأمر</label>
-              <input value={form.guardianName} onChange={(event) => setForm({ ...form, guardianName: event.target.value })} required />
+              <label htmlFor="f-students-3">اسم ولي الأمر</label>
+              <input id="f-students-3" value={form.guardianName} onChange={(event) => setForm({ ...form, guardianName: event.target.value })} required />
             </div>
             <div className="field">
-              <label>رقم ولي الأمر</label>
-              <input dir="ltr" value={form.guardianPhone} onChange={(event) => setForm({ ...form, guardianPhone: event.target.value })} placeholder="01xxxxxxxxx" />
+              <label htmlFor="f-students-4">رقم ولي الأمر</label>
+              <input id="f-students-4" dir="ltr" value={form.guardianPhone} onChange={(event) => setForm({ ...form, guardianPhone: event.target.value })} placeholder="01xxxxxxxxx" />
             </div>
             <div className="row">
               <button className="btn">حفظ</button>

@@ -31,20 +31,20 @@ export function RegisterPage() {
         <p className="auth-sub">٧ أيام تجربة مجانية، بدون بطاقة</p>
         {error && <div className="alert error">{error}</div>}
         <div className="field">
-          <label>اسم السنتر أو المدرس</label>
-          <input value={form.tenantName} onChange={(event) => setForm({ ...form, tenantName: event.target.value })} required />
+          <label htmlFor="f-register-1">اسم السنتر أو المدرس</label>
+          <input id="f-register-1" value={form.tenantName} onChange={(event) => setForm({ ...form, tenantName: event.target.value })} required />
         </div>
         <div className="field">
-          <label>اسمك</label>
-          <input value={form.fullName} onChange={(event) => setForm({ ...form, fullName: event.target.value })} />
+          <label htmlFor="f-register-2">اسمك</label>
+          <input id="f-register-2" value={form.fullName} onChange={(event) => setForm({ ...form, fullName: event.target.value })} />
         </div>
         <div className="field">
-          <label>البريد الإلكتروني</label>
-          <input type="email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} required />
+          <label htmlFor="f-register-3">البريد الإلكتروني</label>
+          <input id="f-register-3" type="email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} required />
         </div>
         <div className="field">
-          <label>كلمة المرور (٨ حروف على الأقل)</label>
-          <input type="password" value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} required minLength={8} />
+          <label htmlFor="f-register-4">كلمة المرور (٨ حروف على الأقل)</label>
+          <input id="f-register-4" type="password" value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} required minLength={8} />
         </div>
         <button className="btn block" disabled={loading}>{loading ? 'جارٍ الإنشاء…' : 'إنشاء الحساب'}</button>
         <p className="muted" style={{ marginTop: 16 }}>

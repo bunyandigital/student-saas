@@ -119,20 +119,40 @@ export class SmsService {
     const isTestMode = (await this.tenantSmsMode(tenantId)) === 'TEST';
     const result: EnqueueResult = { queued: 0, skipped: 0, noRecipient: 0 };
 
+    const modeRows = await this.getTypeSettings(tenantId);
+    const modeByType = new Map(modeRows.map((row) => [row.messageType, row.mode]));
+    const studentIds = Array.from(new Set(records.map((record) => record.studentId)));
+    const studentRows = studentIds.length
+      ? await this.prisma.student.findMany({
+          where: { id: { in: studentIds } },
+          include: {
+            guardian: {
+              include: {
+                phones: {
+                  where: { archivedAt: null },
+                  orderBy: [{ isPrimary: 'desc' }, { createdAt: 'asc' }],
+                },
+              },
+            },
+          },
+        })
+      : [];
+    const studentById = new Map(studentRows.map((student) => [student.id, student]));
+
     for (const record of records) {
       const messageType =
         record.status === 'ABSENT' ? SmsMessageType.ABSENCE : record.status === 'LATE' ? SmsMessageType.LATE : null;
       if (!messageType) continue;
 
-      const mode = await this.modeFor(tenantId, messageType);
+      const mode = modeByType.get(messageType) ?? SmsSendMode.MANUAL;
       if (mode !== SmsSendMode.AUTOMATIC) {
         result.skipped += 1;
         continue;
       }
 
-      const student = await this.prisma.student.findUnique({ where: { id: record.studentId } });
+      const student = studentById.get(record.studentId);
       if (!student) continue;
-      const phone = await this.targetPhoneFor(student.id);
+      const phone = student.guardian?.phones[0]?.phoneNumber ?? null;
       const body =
         messageType === SmsMessageType.ABSENCE
           ? absenceMessage({

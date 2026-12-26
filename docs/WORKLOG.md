@@ -23,8 +23,22 @@ Database-Design-Diagrams-*.md, schema-1-*.txt (Prisma), schema-09*.txt (DBML), 0
 - [x] Visual check with real Chrome screenshots at 390/1280 + 4 UI fixes.
 - [x] 17 unit tests (dates/billing) + 8 e2e, all green.
 - [x] CI workflow (.github/workflows/ci.yml): api build+tests, web build, docs --strict.
+- [x] 2026-12-26 full repo review (security/perf/UI/tests/docs) — see "Review 2026-12-26" below.
 - [ ] Remaining this week: final review pass, executive summary refresh on Friday, revoke the
       temporary GitHub token (ghp_ in /tmp/gh-token + ~/.git-credentials) at the end.
+
+## Review 2026-12-26 (implemented, verified)
+Security: RateLimitService+Guard+decorator (register 5/h IP, login 10/15m IP+email, super login 5/15m),
+strict CORS in production (empty CORS_ORIGINS -> origin false + warning), trust proxy 1, masked phone
+in console SMS logs, enableShutdownHooks.
+Performance: PaymentsService.getPaidMap (kills N+1 in payments list/summary + attendance getSession),
+SQL-side filtering in listStudentsWithStatus/summary, single preload in sms.enqueueForAttendanceSession,
+15s subscription-state cache with explicit invalidation (settings/billing confirm/super-admin).
+UI: ErrorBoundary, per-route document.title, skip link + main#main + nav aria-labels + :focus-visible,
+label htmlFor/id pairing, aria-label on filters, explicit loading states (students/groups/payments/attendance),
+real Cairo font link, prefers-reduced-motion, favicon.svg.
+Tests: 29 unit (5 rate limiter + 7 pagination) + 12 e2e, all green.
+Docs: changelog 2026-12-26 section, D-25/D-26/D-27, testing/deployment/troubleshooting/frontend/auth pages.
 
 ## Repo / deploy facts
 - GitHub repo: https://github.com/bunyandigital/student-saas (public, main branch)

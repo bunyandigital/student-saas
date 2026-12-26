@@ -56,7 +56,7 @@ JWT_SUPER_SECRET=<64-حرف-عشوائي-مختلف>
 JWT_EXPIRES_IN=7d
 JWT_SUPER_EXPIRES_IN=1d
 
-CORS_ORIGINS=https://app.your-domain.com
+CORS_ORIGINS=https://app.your-domain.com   # مطلوب في الإنتاج — لو فاضي الـAPI يرفض كل الأصول (D-26)
 VITE_API_URL=https://app.your-domain.com/api/v1
 
 DEFAULT_TIMEZONE=Africa/Cairo
@@ -217,7 +217,8 @@ curl -f https://app.your-domain.com/api/v1/health
 
 - [ ] `JWT_SECRET` و`JWT_SUPER_SECRET` عشوائيين ومختلفين.
 - [ ] `SUPER_ADMIN_PASSWORD` متغير عن الافتراضي.
-- [ ] `CORS_ORIGINS` على دومين الواجهة فقط (مش `*`).
+- [ ] `CORS_ORIGINS` على دومين الواجهة فقط (مش `*`) — لو فاضي في الإنتاج الـAPI يرفض كل الطلبات.
+- [ ] حدود المحاولات شغالة: 5 تسجيل/ساعة لكل IP، 10 دخول/15 دقيقة (D-25).
 - [ ] HTTPS إجباري (تحويل 80 → 443).
 - [ ] PostgreSQL مش مكشوف على الإنترنت (في prod مفيش `ports` للـdb).
 - [ ] `sms_mode` للحسابات الجديدة = `TEST` لحد ما المدرس يفعّل الإرسال.

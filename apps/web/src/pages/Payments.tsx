@@ -7,6 +7,7 @@ export function PaymentsPage() {
   const [summary, setSummary] = useState<any>(null);
   const [error, setError] = useState('');
   const [info, setInfo] = useState('');
+  const [loading, setLoading] = useState(true);
 
   const load = async () => {
     try {
@@ -18,6 +19,8 @@ export function PaymentsPage() {
       setSummary(summaryResponse.data);
     } catch (caught) {
       setError(errorMessage(caught));
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -92,7 +95,8 @@ export function PaymentsPage() {
             ))}
           </tbody>
         </table>
-        {data.items.length === 0 && <p className="muted">مفيش طلاب في القائمة.</p>}
+        {loading && <p className="muted">جارٍ تحميل المدفوعات…</p>}
+        {!loading && data.items.length === 0 && <p className="muted">مفيش طلاب في القائمة.</p>}
       </div>
     </>
   );

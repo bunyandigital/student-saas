@@ -13,9 +13,20 @@ async function bootstrap(): Promise<void> {
   const logger = new Logger('Bootstrap');
 
   app.use(helmet({ contentSecurityPolicy: false }));
+  app.getHttpAdapter().getInstance().set('trust proxy', 1);
+  app.enableShutdownHooks();
+
+  const allowedOrigins = config.get<string[]>('corsOrigins') ?? [];
+  const isProduction = config.get<string>('nodeEnv') === 'production';
+  if (isProduction && allowedOrigins.length === 0) {
+    logger.warn('CORS_ORIGINS is empty in production: browser clients will be rejected');
+  }
   app.enableCors({
-    origin: config.get<string[]>('corsOrigins') ?? true,
+    origin: allowedOrigins.length > 0 ? allowedOrigins : isProduction ? false : true,
     credentials: true,
+    methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+    maxAge: 600,
   });
   app.setGlobalPrefix(config.get<string>('apiPrefix') ?? 'api/v1');
   app.useGlobalPipes(

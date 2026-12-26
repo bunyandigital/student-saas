@@ -21,6 +21,7 @@ export function Layout() {
 
   return (
     <div className="layout">
+      <a className="skip-link" href="#main">تخطَّ إلى المحتوى</a>
       <aside className="sidebar">
         <div className="brand">
           <div className="brand-logo">ط</div>
@@ -29,26 +30,28 @@ export function Layout() {
             <div className="brand-sub">{session?.user.fullName ?? session?.user.email}</div>
           </div>
         </div>
+        <nav className="sidebar-nav" aria-label="القائمة الرئيسية">
         {NAV.map((item) => (
           <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => 'nav-link' + (isActive ? ' active' : '')}>
             <span className="nav-dot" />
             <span>{item.label}</span>
           </NavLink>
         ))}
+        </nav>
         <div className="nav-footer">
           <div>الحالة: {status === 'TRIAL' ? 'تجربة' : status}</div>
           {status === 'TRIAL' && <div>باقي {trialDays} يوم على السداد</div>}
-          <button className="btn ghost small" style={{ marginTop: 8 }} onClick={logout}>
+          <button className="btn ghost small" style={{ marginTop: 8 }} onClick={logout} aria-label="تسجيل الخروج">
             خروج
           </button>
         </div>
       </aside>
 
-      <main className="main">
+      <main className="main" id="main">
         <Outlet />
       </main>
 
-      <nav className="mobile-nav">
+      <nav className="mobile-nav" aria-label="التنقل السريع">
         {MOBILE.map((item) => (
           <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => (isActive ? 'active' : '')}>
             <div>{item.label}</div>

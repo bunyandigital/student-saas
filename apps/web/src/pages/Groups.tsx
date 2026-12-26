@@ -16,6 +16,7 @@ export function GroupsPage() {
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState<{ name: string; price: string; days: string[] }>({ name: '', price: '300', days: [] });
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
 
   const load = async () => {
     try {
@@ -23,6 +24,8 @@ export function GroupsPage() {
       setItems(response.data.items);
     } catch (caught) {
       setError(errorMessage(caught));
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -77,7 +80,11 @@ export function GroupsPage() {
             </div>
           </div>
         ))}
-        {items.length === 0 && <div className="card muted">مفيش مجموعات. ابدأ بإضافة مجموعة.</div>}
+        {loading ? (
+          <div className="card muted">جارٍ تحميل المجموعات…</div>
+        ) : (
+          items.length === 0 && <div className="card muted">مفيش مجموعات. ابدأ بإضافة مجموعة.</div>
+        )}
       </div>
 
       {showForm && (
@@ -85,12 +92,12 @@ export function GroupsPage() {
           <form className="modal" onClick={(event) => event.stopPropagation()} onSubmit={create}>
             <h2 className="card-title">مجموعة جديدة</h2>
             <div className="field">
-              <label>اسم المجموعة</label>
-              <input value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} required />
+              <label htmlFor="f-groups-1">اسم المجموعة</label>
+              <input id="f-groups-1" value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} required />
             </div>
             <div className="field">
-              <label>سعر الاشتراك الشهري (ج.م)</label>
-              <input type="number" value={form.price} onChange={(event) => setForm({ ...form, price: event.target.value })} required />
+              <label htmlFor="f-groups-2">سعر الاشتراك الشهري (ج.م)</label>
+              <input id="f-groups-2" type="number" value={form.price} onChange={(event) => setForm({ ...form, price: event.target.value })} required />
             </div>
             <div className="field">
               <label>أيام الحصص</label>

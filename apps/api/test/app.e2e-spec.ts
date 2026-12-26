@@ -405,4 +405,17 @@ describe('Student SaaS API (e2e)', () => {
       .send({ fullName: 'طالب جديد', classGroupId: group.body.id, guardian: { fullName: 'ولي أمر' } })
       .expect(201);
   });
+
+  it('rate limits repeated login attempts for the same email', async () => {
+    const email = 'brute-force@test.local';
+    const statuses: number[] = [];
+
+    for (let attempt = 0; attempt < 11; attempt += 1) {
+      const response = await api().post('/api/v1/auth/login').send({ email, password: 'wrong-password' });
+      statuses.push(response.status);
+    }
+
+    expect(statuses.slice(0, 10).every((status) => status === 401)).toBe(true);
+    expect(statuses[10]).toBe(429);
+  });
 });

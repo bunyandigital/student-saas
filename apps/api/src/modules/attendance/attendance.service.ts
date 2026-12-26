@@ -87,28 +87,20 @@ export class AttendanceService {
     });
 
     const recordByStudent = new Map(session.records.map((record) => [record.studentId, record]));
-    const students: Array<{
-      id: string;
-      fullName: string;
-      guardian: unknown;
-      paid: boolean;
-      status: AttendanceStatus | null;
-      recordId: string | null;
-      blockedToPresent: boolean;
-    }> = [];
-    for (const student of roster) {
-      const paid = await this.payments.isStudentPaidInCycle(tenantId, student.id, session.sessionDate);
+    const paidMap = await this.payments.getPaidMap(tenantId, roster, session.sessionDate);
+    const students = roster.map((student) => {
+      const paid = paidMap.get(student.id) ?? false;
       const record = recordByStudent.get(student.id);
-      students.push({
+      return {
         id: student.id,
         fullName: student.fullName,
-        guardian: student.guardian,
+        guardian: student.guardian as unknown,
         paid,
-        status: record?.status ?? null,
+        status: (record?.status ?? null) as AttendanceStatus | null,
         recordId: record?.id ?? null,
         blockedToPresent: settings.blockAttendanceForUnpaidStudents && !paid,
-      });
-    }
+      };
+    });
 
     const editWindowEndsAt =
       settings.attendanceEditWindowDays > 0 && session.finalizedAt

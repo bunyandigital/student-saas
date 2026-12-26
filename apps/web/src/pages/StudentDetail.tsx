@@ -129,7 +129,7 @@ export function StudentDetailPage() {
       {tab === 'notes' && (
         <div className="card">
           <div className="row" style={{ marginBottom: 12 }}>
-            <input placeholder="اكتب ملاحظة…" value={noteText} onChange={(event) => setNoteText(event.target.value)} />
+            <input aria-label="ملاحظة جديدة" placeholder="اكتب ملاحظة…" value={noteText} onChange={(event) => setNoteText(event.target.value)} />
             <button className="btn" onClick={addNote}>إضافة</button>
           </div>
           <div className="stack">

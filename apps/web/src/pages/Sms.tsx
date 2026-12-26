@@ -106,7 +106,7 @@ export function SmsPage() {
                   <td>{type.label}</td>
                   <td><span className="badge blue">{MODES.find((mode) => mode.value === setting?.mode)?.label ?? '—'}</span></td>
                   <td>
-                    <select value={setting?.mode ?? 'MANUAL'} onChange={(event) => changeMode(type.value, event.target.value)} style={{ maxWidth: 160 }}>
+                    <select aria-label="وضع الرسائل لهذا النوع" value={setting?.mode ?? 'MANUAL'} onChange={(event) => changeMode(type.value, event.target.value)} style={{ maxWidth: 160 }}>
                       {MODES.map((mode) => (
                         <option key={mode.value} value={mode.value}>{mode.label}</option>
                       ))}
@@ -123,7 +123,7 @@ export function SmsPage() {
       <div className="card">
         <h2 className="card-title">إعلان عام</h2>
         <div className="row">
-          <input placeholder="نص الإعلان" value={announcement} onChange={(event) => setAnnouncement(event.target.value)} />
+          <input aria-label="نص الإعلان" placeholder="نص الإعلان" value={announcement} onChange={(event) => setAnnouncement(event.target.value)} />
           <button className="btn" onClick={sendAnnouncement} disabled={!announcement.trim()}>إرسال</button>
         </div>
       </div>
@@ -132,7 +132,7 @@ export function SmsPage() {
         <div className="row" style={{ marginBottom: 10 }}>
           <h2 className="card-title" style={{ margin: 0 }}>سجل الرسائل</h2>
           <div className="spacer" />
-          <select value={status} onChange={(event) => setStatus(event.target.value)} style={{ maxWidth: 180 }}>
+          <select aria-label="حالة طلب الرسالة" value={status} onChange={(event) => setStatus(event.target.value)} style={{ maxWidth: 180 }}>
             <option value="">كل الحالات</option>
             <option value="PENDING">معلقة</option>
             <option value="SENT">مرسلة</option>

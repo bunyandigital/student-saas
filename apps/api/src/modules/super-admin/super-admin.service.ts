@@ -94,6 +94,8 @@ export class SuperAdminService {
     }
     if (dto.status === 'RESTRICTED') data.restrictedAt = new Date();
     if (dto.status === 'ARCHIVED') data.archivedAt = new Date();
-    return this.prisma.tenant.update({ where: { id: tenantId }, data });
+    const updated = await this.prisma.tenant.update({ where: { id: tenantId }, data });
+    this.tenants.invalidateSubscriptionCache(tenantId);
+    return updated;
   }
 }

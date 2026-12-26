@@ -50,6 +50,9 @@ export class ForbiddenSubscriptionError extends ForbiddenException {
 
 @Injectable()
 export class TenantsService {
+  private static readonly STATE_TTL_MS = 15_000;
+  private readonly stateCache = new Map<string, { at: number; state: SubscriptionState }>();
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly config: ConfigService,
@@ -119,6 +122,7 @@ export class TenantsService {
         smsMode: dto.smsMode ?? current.smsMode,
       },
     });
+    this.stateCache.delete(tenantId);
     await this.audit.log({
       tenantId,
       userId,
@@ -150,7 +154,21 @@ export class TenantsService {
    * Computed on read and persisted whenever the effective status changes,
    * so a missed scheduler run can never leave the data wrong.
    */
-  async getSubscriptionState(tenantId: string, now: Date = new Date()): Promise<SubscriptionState> {
+  async getSubscriptionState(tenantId: string, now?: Date): Promise<SubscriptionState> {
+    if (now) return this.computeSubscriptionState(tenantId, now);
+    const clock = Date.now();
+    const cached = this.stateCache.get(tenantId);
+    if (cached && clock - cached.at < TenantsService.STATE_TTL_MS) return cached.state;
+    const state = await this.computeSubscriptionState(tenantId, new Date(clock));
+    this.stateCache.set(tenantId, { at: clock, state });
+    return state;
+  }
+
+  invalidateSubscriptionCache(tenantId: string): void {
+    this.stateCache.delete(tenantId);
+  }
+
+  private async computeSubscriptionState(tenantId: string, now: Date): Promise<SubscriptionState> {
     const tenant = await this.findByIdOrFail(tenantId);
     const settings = tenant.settings ?? (await this.getSettings(tenantId));
 
@@ -209,6 +227,7 @@ export class TenantsService {
   }
 
   private async persistStatus(tenant: Tenant, status: TenantStatus, now: Date): Promise<void> {
+    this.stateCache.delete(tenant.id);
     const data: Prisma.TenantUpdateInput = { status };
     if (status === TenantStatus.RESTRICTED && !tenant.restrictedAt) data.restrictedAt = now;
     if (status === TenantStatus.ARCHIVED && !tenant.archivedAt) data.archivedAt = now;

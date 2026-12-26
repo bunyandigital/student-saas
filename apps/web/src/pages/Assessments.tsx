@@ -87,7 +87,7 @@ export function AssessmentsPage() {
           <h1 className="page-title">التقييمات</h1>
           <p className="page-sub">كل مدرس يبني فئات التقييم الخاصة بمجموعته</p>
         </div>
-        <select value={classGroupId} onChange={(event) => setClassGroupId(event.target.value)} style={{ maxWidth: 240 }}>
+        <select aria-label="المجموعة" value={classGroupId} onChange={(event) => setClassGroupId(event.target.value)} style={{ maxWidth: 240 }}>
           {groups.map((group) => (
             <option key={group.id} value={group.id}>{group.name}</option>
           ))}
@@ -101,8 +101,8 @@ export function AssessmentsPage() {
         <div className="card">
           <h2 className="card-title">فئات التقييم</h2>
           <form className="row" onSubmit={createCategory} style={{ marginBottom: 12 }}>
-            <input placeholder="اسم الفئة" value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} required />
-            <input type="number" placeholder="الدرجة" value={form.maxScore} onChange={(event) => setForm({ ...form, maxScore: event.target.value })} style={{ maxWidth: 100 }} required />
+            <input aria-label="اسم الفئة" placeholder="اسم الفئة" value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} required />
+            <input aria-label="الدرجة من" type="number" placeholder="الدرجة" value={form.maxScore} onChange={(event) => setForm({ ...form, maxScore: event.target.value })} style={{ maxWidth: 100 }} required />
             <button className="btn small">إضافة</button>
           </form>
           <div className="stack">

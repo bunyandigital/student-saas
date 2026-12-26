@@ -77,7 +77,7 @@ async function main() {
     { fullName: 'زياد إبراهيم', group: groupB.id, guardian: 4 },
   ];
 
-  const guardians = [];
+  const guardians: Array<{ id: string }> = [];
   for (const guardian of guardiansData) {
     guardians.push(
       await prisma.guardian.create({
@@ -90,7 +90,7 @@ async function main() {
     );
   }
 
-  const students = [];
+  const students: Array<{ id: string; fullName: string }> = [];
   for (const student of studentsData) {
     students.push(
       await prisma.student.create({

@@ -104,8 +104,8 @@ export function SettingsPage() {
         <h2 className="card-title">إعدادات التشغيل</h2>
         <div className="grid cols-2">
           <div className="field">
-            <label>دورة شهر الطالب</label>
-            <select
+            <label htmlFor="f-settings-1">دورة شهر الطالب</label>
+            <select id="f-settings-1"
               value={settings.studentBillingCycleType}
               onChange={(event) => setSettings({ ...settings, studentBillingCycleType: event.target.value })}
             >
@@ -114,39 +114,39 @@ export function SettingsPage() {
             </select>
           </div>
           <div className="field">
-            <label>نافذة تعديل الحضور (أيام)</label>
-            <input
+            <label htmlFor="f-settings-2">نافذة تعديل الحضور (أيام)</label>
+            <input id="f-settings-2"
               type="number"
               value={settings.attendanceEditWindowDays}
               onChange={(event) => setSettings({ ...settings, attendanceEditWindowDays: event.target.value })}
             />
           </div>
           <div className="field">
-            <label>مهلة السداد قبل الإيقاف (أيام)</label>
-            <input
+            <label htmlFor="f-settings-3">مهلة السداد قبل الإيقاف (أيام)</label>
+            <input id="f-settings-3"
               type="number"
               value={settings.gracePeriodDays}
               onChange={(event) => setSettings({ ...settings, gracePeriodDays: event.target.value })}
             />
           </div>
           <div className="field">
-            <label>مدة الأرشفة بعد الإيقاف (أيام)</label>
-            <input
+            <label htmlFor="f-settings-4">مدة الأرشفة بعد الإيقاف (أيام)</label>
+            <input id="f-settings-4"
               type="number"
               value={settings.archiveAfterRestrictedDays}
               onChange={(event) => setSettings({ ...settings, archiveAfterRestrictedDays: event.target.value })}
             />
           </div>
           <div className="field">
-            <label>وضع الرسائل</label>
-            <select value={settings.smsMode} onChange={(event) => setSettings({ ...settings, smsMode: event.target.value })}>
+            <label htmlFor="f-settings-5">وضع الرسائل</label>
+            <select id="f-settings-5" value={settings.smsMode} onChange={(event) => setSettings({ ...settings, smsMode: event.target.value })}>
               <option value="TEST">تجربة (لا تُرسل فعليًا)</option>
               <option value="REAL">حقيقي</option>
             </select>
           </div>
           <div className="field">
-            <label>منع حضور غير المسدد</label>
-            <select
+            <label htmlFor="f-settings-6">منع حضور غير المسدد</label>
+            <select id="f-settings-6"
               value={String(settings.blockAttendanceForUnpaidStudents)}
               onChange={(event) => setSettings({ ...settings, blockAttendanceForUnpaidStudents: event.target.value === 'true' })}
             >
@@ -162,12 +162,12 @@ export function SettingsPage() {
         <h2 className="card-title">تغيير كلمة المرور</h2>
         <div className="grid cols-2">
           <div className="field">
-            <label>كلمة المرور الحالية</label>
-            <input type="password" value={passwords.currentPassword} onChange={(event) => setPasswords({ ...passwords, currentPassword: event.target.value })} required />
+            <label htmlFor="f-settings-7">كلمة المرور الحالية</label>
+            <input id="f-settings-7" type="password" value={passwords.currentPassword} onChange={(event) => setPasswords({ ...passwords, currentPassword: event.target.value })} required />
           </div>
           <div className="field">
-            <label>كلمة المرور الجديدة</label>
-            <input type="password" value={passwords.newPassword} onChange={(event) => setPasswords({ ...passwords, newPassword: event.target.value })} required minLength={8} />
+            <label htmlFor="f-settings-8">كلمة المرور الجديدة</label>
+            <input id="f-settings-8" type="password" value={passwords.newPassword} onChange={(event) => setPasswords({ ...passwords, newPassword: event.target.value })} required minLength={8} />
           </div>
         </div>
         <button className="btn secondary">تغيير</button>

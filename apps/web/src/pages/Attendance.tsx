@@ -9,6 +9,7 @@ export function AttendancePage() {
   const [date, setDate] = useState('');
   const [selectedGroup, setSelectedGroup] = useState('');
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
   const [sessions, setSessions] = useState<any[]>([]);
 
   const load = async () => {
@@ -23,6 +24,8 @@ export function AttendancePage() {
       setSessions(sessionsResponse.data.items);
     } catch (caught) {
       setError(errorMessage(caught));
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -51,14 +54,15 @@ export function AttendancePage() {
           <h1 className="page-title">الحضور</h1>
           <p className="page-sub">{board ? 'حصص ' + board.date : ''}</p>
         </div>
-        <input type="date" value={date} onChange={(event) => setDate(event.target.value)} style={{ maxWidth: 180 }} />
+        <input aria-label="تاريخ الحضور" type="date" value={date} onChange={(event) => setDate(event.target.value)} style={{ maxWidth: 180 }} />
       </div>
 
       {error && <div className="alert error">{error}</div>}
 
       <div className="card">
         <h2 className="card-title">مجموعات النهاردة ({board?.groups.length ?? 0})</h2>
-        {board?.groups.length === 0 && <p className="muted">مفيش حصص مجدولة النهاردة. تقدر تفتح أي مجموعة يدويًا من تحت.</p>}
+        {loading && <p className="muted">جارٍ تحميل حصص اليوم…</p>}
+        {!loading && board?.groups.length === 0 && <p className="muted">مفيش حصص مجدولة النهاردة. تقدر تفتح أي مجموعة يدويًا من تحت.</p>}
         <div className="stack">
           {board?.groups.map((group: any) => (
             <div key={group.id} className="attendance-row">
@@ -82,7 +86,7 @@ export function AttendancePage() {
       <div className="card">
         <h2 className="card-title">فتح حضور لمجموعة (يدوي)</h2>
         <div className="row">
-          <select value={selectedGroup} onChange={(event) => setSelectedGroup(event.target.value)} style={{ maxWidth: 280 }}>
+          <select aria-label="المجموعة" value={selectedGroup} onChange={(event) => setSelectedGroup(event.target.value)} style={{ maxWidth: 280 }}>
             <option value="">اختر المجموعة</option>
             {groups.map((group) => (
               <option key={group.id} value={group.id}>{group.name}</option>

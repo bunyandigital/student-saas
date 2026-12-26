@@ -91,6 +91,7 @@ export function SuperAdminPage() {
                     <button className="btn small" onClick={() => confirm(tenant.billingRecord.id)}>تأكيد الدفع</button>
                   )}
                   <select
+                    aria-label="حالة الحساب"
                     value={tenant.status}
                     onChange={(event) => setStatus(tenant.id, event.target.value)}
                     style={{ maxWidth: 140, marginRight: 6 }}

@@ -46,7 +46,7 @@ export class BillingService {
     const amountDue = price.mul(activeStudentCount);
 
     try {
-      return await this.prisma.billingRecord.create({
+      const created = await this.prisma.billingRecord.create({
         data: {
           tenantId: tenant.id,
           periodStart: state.periodStart,
@@ -56,6 +56,8 @@ export class BillingService {
           amountDue,
         },
       });
+      this.tenants.invalidateSubscriptionCache(tenantId);
+      return created;
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
         return this.prisma.billingRecord.findUnique({
@@ -137,6 +139,7 @@ export class BillingService {
         data: { status: 'ACTIVE', archivedAt: null, restrictedAt: null },
       });
     }
+    this.tenants.invalidateSubscriptionCache(record.tenantId);
     return updated;
   }
 }

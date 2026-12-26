@@ -33,14 +33,27 @@ POST /api/v1/auth/register
 |---|---|---|
 | `AuthGuard` | global (`APP_GUARD`) | يفك التوكن، يميز `user` عن `super`، يحمّل المستخدم، يرفض المؤرشف |
 | `SubscriptionGuard` | على مسارات الكتابة | يمنع الإضافة/الرسائل لو الحالة `RESTRICTED` أو `ARCHIVED` |
+| `RateLimitGuard` | أول حارس عالمي | يطبّق `@RateLimit()` على المسارات الحساسة ويرجّع `429` عند التجاوز |
 
 !!! tip "ليه الـGuard عالمي؟"
     لو تركنا الحماية اختيارية، أول endpoint جديد هيتنسى. الـGuard العالمي يعني **الافتراضي محمي**،
     والاستثناء يحتاج `@Public()` صريح.
 
+## 3.1 حدود المحاولات (Rate limiting)
+
+| المسار | الحد | المفتاح |
+|---|---|---|
+| `POST /auth/register` | 5 / ساعة | IP |
+| `POST /auth/login` | 10 / 15 دقيقة | IP + البريد |
+| `POST /auth/super/login` | 5 / 15 دقيقة | IP |
+
+التجاوز يرجّع `429` مع `code: RATE_LIMITED` و`retryAfterSeconds`، والواجهة بتعرض الرسالة العربية.
+العدّاد في ذاكرة العملية (قرار [D-25](../decisions.md)) — كافي لحاوية واحدة، ولازم ينتقل لـRedis عند التوسع الأفقي.
+
 ## 4. دورة حياة الاشتراك
 
-الحالة بتتحسب في `TenantsService.getSubscriptionState()`:
+الحالة بتتحسب في `TenantsService.getSubscriptionState()`، والنتيجة بتتكاش 15 ثانية لكل حساب مع إبطال فوري
+عند أي تغيير (قرار [D-27](../decisions.md)) — عشان الـGuard ما يعملش 3–4 استعلامات في كل طلب كتابة:
 
 ```text
 dueDate      = (أول دورة) نهاية التجربة = createdAt + 7 أيام

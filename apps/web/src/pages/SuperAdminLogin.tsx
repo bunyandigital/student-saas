@@ -27,12 +27,12 @@ export function SuperAdminLoginPage() {
         <p className="auth-sub">مسار منفصل تمامًا عن حسابات المدرسين</p>
         {error && <div className="alert error">{error}</div>}
         <div className="field">
-          <label>البريد الإلكتروني</label>
-          <input value={email} onChange={(event) => setEmail(event.target.value)} type="email" required />
+          <label htmlFor="f-superadminlogin-1">البريد الإلكتروني</label>
+          <input id="f-superadminlogin-1" value={email} onChange={(event) => setEmail(event.target.value)} type="email" required />
         </div>
         <div className="field">
-          <label>كلمة المرور</label>
-          <input value={password} onChange={(event) => setPassword(event.target.value)} type="password" required />
+          <label htmlFor="f-superadminlogin-2">كلمة المرور</label>
+          <input id="f-superadminlogin-2" value={password} onChange={(event) => setPassword(event.target.value)} type="password" required />
         </div>
         <button className="btn block">دخول الإدارة</button>
       </form>
