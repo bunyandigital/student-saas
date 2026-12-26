@@ -1298,7 +1298,7 @@
 كل التفاصيل بعد كده في باقي الصفحات.</p>
 <hr />
 <h2 id="1">1. الخلاصة في سطر واحد<a class="headerlink" href="#1" title="Permanent link">&para;</a></h2>
-<p>النظام كامل من ناحية الـBackend والواجهة والتوثيق: <strong>15 موديول، 21 جدول قاعدة بيانات، 17 اختبار وحدة + 12 اختبار تكامل ناجحة</strong>،
+<p>النظام كامل من ناحية الـBackend والواجهة والتوثيق: <strong>15 موديول، 21 جدول قاعدة بيانات، 29 اختبار وحدة + 13 اختبار تكامل ناجحة</strong>،
 وواجهة عربية RTL تعمل على الموبايل وقابلة للتثبيت كـPWA. الناقص فقط هو <strong>النشر على سيرفر مدفوع</strong> (اتفقنا إنه بره النطاق)
 و<strong>مزوّد SMS حقيقي</strong> (محتاج قرارك، حاليًا يعمل في وضع التجربة).</p>
 <h2 id="2">2. إيه اللي اتبني (بالمراحل)<a class="headerlink" href="#2" title="Permanent link">&para;</a></h2>
@@ -1399,7 +1399,7 @@
 <li>تقييمات مرنة (فئات + تقييمات + درجات) وإحصائيات تراكمية وسجل زمني موحّد للطالب.</li>
 <li>سجل تدقيق (Audit) لكل عملية حساسة: من، إمتى، القيمة القديمة، الجديدة، والسبب.</li>
 </ul>
-<p><strong>الأرقام:</strong> 17 اختبار وحدة + 12 اختبار تكامل ناجحة على قاعدة PostgreSQL حقيقية · 21 جدول · 15 موديول NestJS · 14 شاشة في الواجهة.</p>
+<p><strong>الأرقام:</strong> 29 اختبار وحدة + 13 اختبار تكامل ناجحة على قاعدة PostgreSQL حقيقية · 21 جدول · 15 موديول NestJS · 14 شاشة في الواجهة.</p>
 <h2 id="4">4. إيه اللي ناقص (بصراحة)<a class="headerlink" href="#4" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -1431,9 +1431,14 @@
 <td>ولي الأمر بيستقبل SMS فقط</td>
 </tr>
 <tr>
-<td>Rate limiting / CAPTCHA على التسجيل</td>
-<td>مخطط في PRD كتحسين لاحق</td>
-<td>التسجيل الذاتي مفتوح — مقبول في مرحلة الـ10 مدرسين</td>
+<td>Rate limiting</td>
+<td>✅ منفّذ (26 ديسمبر)</td>
+<td>5 تسجيل/ساعة لكل IP، 10 دخول/15 دقيقة لكل IP+بريد — <a href="changelog/">التفاصيل</a></td>
+</tr>
+<tr>
+<td>CAPTCHA على التسجيل</td>
+<td>مش منفّذ</td>
+<td>الحدود الحالية كافية لمرحلة 10 مدرسين — CAPTCHA لو ظهر spam آلي</td>
 </tr>
 <tr>
 <td>Refresh tokens</td>
@@ -1462,6 +1467,12 @@
 <p class="admonition-title">حساب تجريبي جاهز</p>
 <p>بعد <code>npm run db:seed</code> هتلاقي حساب مدرس: <code>demo@student-saas.local</code> / <code>Demo@12345</code>
 وحساب إدارة المنصة: <code>admin@student-saas.local</code> / <code>Admin@12345</code>.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">آخر تحديث: 26 ديسمبر 2026</p>
+<p>مراجعة شاملة للأمان (rate limiting، CORS، trust proxy) والأداء (إزالة N+1، كاش حالة الاشتراك)
+والواجهة (ErrorBoundary، عناوين الصفحات، إتاحة الوصول، حالات التحميل).
+التفاصيل الكاملة في <a href="changelog/">سجل التغييرات</a>.</p>
 </div>
 
 

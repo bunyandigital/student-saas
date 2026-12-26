@@ -1750,7 +1750,7 @@
 <a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>JWT_EXPIRES_IN=7d
 <a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>JWT_SUPER_EXPIRES_IN=1d
 <a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>CORS_ORIGINS=https://app.your-domain.com
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>CORS_ORIGINS=https://app.your-domain.com   # مطلوب في الإنتاج — لو فاضي الـAPI يرفض كل الأصول (D-26)
 <a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>VITE_API_URL=https://app.your-domain.com/api/v1
 <a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>
 <a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>DEFAULT_TIMEZONE=Africa/Cairo
@@ -1908,7 +1908,8 @@
 <ul>
 <li>[ ] <code>JWT_SECRET</code> و<code>JWT_SUPER_SECRET</code> عشوائيين ومختلفين.</li>
 <li>[ ] <code>SUPER_ADMIN_PASSWORD</code> متغير عن الافتراضي.</li>
-<li>[ ] <code>CORS_ORIGINS</code> على دومين الواجهة فقط (مش <code>*</code>).</li>
+<li>[ ] <code>CORS_ORIGINS</code> على دومين الواجهة فقط (مش <code>*</code>) — لو فاضي في الإنتاج الـAPI يرفض كل الطلبات.</li>
+<li>[ ] حدود المحاولات شغالة: 5 تسجيل/ساعة لكل IP، 10 دخول/15 دقيقة (D-25).</li>
 <li>[ ] HTTPS إجباري (تحويل 80 → 443).</li>
 <li>[ ] PostgreSQL مش مكشوف على الإنترنت (في prod مفيش <code>ports</code> للـdb).</li>
 <li>[ ] <code>sms_mode</code> للحسابات الجديدة = <code>TEST</code> لحد ما المدرس يفعّل الإرسال.</li>

@@ -1015,10 +1015,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-17" class="md-nav__link">
+  <a href="#2-29" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. اختبارات الوحدة (17 اختبار)
+        2. اختبارات الوحدة (29 اختبار)
       
     </span>
   </a>
@@ -1026,10 +1026,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-12" class="md-nav__link">
+  <a href="#3-13" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. تغطية اختبارات التكامل (12 اختبار)
+        3. تغطية اختبارات التكامل (13 اختبار)
       
     </span>
   </a>
@@ -1341,10 +1341,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-17" class="md-nav__link">
+  <a href="#2-29" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. اختبارات الوحدة (17 اختبار)
+        2. اختبارات الوحدة (29 اختبار)
       
     </span>
   </a>
@@ -1352,10 +1352,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-12" class="md-nav__link">
+  <a href="#3-13" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. تغطية اختبارات التكامل (12 اختبار)
+        3. تغطية اختبارات التكامل (13 اختبار)
       
     </span>
   </a>
@@ -1435,8 +1435,9 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>npm<span class="w"> </span>run<span class="w"> </span>dev:db<span class="w">      </span><span class="c1"># أو docker compose up -d db</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>npm<span class="w"> </span>run<span class="w"> </span>db:migrate
 </code></pre></div>
-<h2 id="2-17">2. اختبارات الوحدة (17 اختبار)<a class="headerlink" href="#2-17" title="Permanent link">&para;</a></h2>
-<p><code>src/common/utils/dates.spec.ts</code> و<code>billing-period.spec.ts</code> بيغطوا أخطر جزء في النظام: حساب التواريخ.</p>
+<h2 id="2-29">2. اختبارات الوحدة (29 اختبار)<a class="headerlink" href="#2-29" title="Permanent link">&para;</a></h2>
+<p><code>src/common/utils/dates.spec.ts</code> و<code>billing-period.spec.ts</code> بيغطوا أخطر جزء في النظام: حساب التواريخ،
+<code>src/common/services/rate-limit.service.spec.ts</code> بيغطي حدود المحاولات، و<code>pagination.spec.ts</code> بيغطي سقف الترقيم.</p>
 <table>
 <thead>
 <tr>
@@ -1477,9 +1478,17 @@
 <td>دورة الفوترة</td>
 <td>أول دورة، الذكرى الشهرية، عبور السنة، نهاية التجربة</td>
 </tr>
+<tr>
+<td>حدود المحاولات</td>
+<td>السماح لحد الحد، الحجب بعده، عدّاد منفصل لكل مفتاح، انتهاء النافذة، الإبطال</td>
+</tr>
+<tr>
+<td>الترقيم</td>
+<td>القيم الافتراضية، <code>skip</code> من الصفحة، السقف 100، منع الصفحة/الحد السالبين، عدد الصفحات</td>
+</tr>
 </tbody>
 </table>
-<h2 id="3-12">3. تغطية اختبارات التكامل (12 اختبار)<a class="headerlink" href="#3-12" title="Permanent link">&para;</a></h2>
+<h2 id="3-13">3. تغطية اختبارات التكامل (13 اختبار)<a class="headerlink" href="#3-13" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
@@ -1548,6 +1557,11 @@
 <td>12</td>
 <td>مجموعة مؤرشفة</td>
 <td>409 عند إضافة طالب، وتشتغل بعد الاسترجاع</td>
+</tr>
+<tr>
+<td>13</td>
+<td>حدود محاولات الدخول</td>
+<td>10 محاولات غلط بترجّع 401، والمحاولة الـ11 بترجّع 429</td>
 </tr>
 </tbody>
 </table>

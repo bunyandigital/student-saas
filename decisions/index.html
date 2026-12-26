@@ -841,6 +841,39 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#d-25-rate-limiting-redis" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D-25 · Rate limiting في ذاكرة العملية (مش Redis)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#d-26-cors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D-26 · CORS صارم في الإنتاج (فشل مغلق)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#d-27-15" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D-27 · كاش 15 ثانية لحالة الاشتراك مع إبطال فوري
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1780,6 +1813,39 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#d-25-rate-limiting-redis" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D-25 · Rate limiting في ذاكرة العملية (مش Redis)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#d-26-cors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D-26 · CORS صارم في الإنتاج (فشل مغلق)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#d-27-15" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D-27 · كاش 15 ثانية لحالة الاشتراك مع إبطال فوري
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1947,6 +2013,25 @@
 <h2 id="d-24-deployment-docker-compose">D-24 · توقيت العمل والـDeployment على Docker Compose واحد<a class="headerlink" href="#d-24-deployment-docker-compose" title="Permanent link">&para;</a></h2>
 <p><strong>القرار:</strong> <code>docker-compose.yml</code> للتطوير و<code>docker-compose.prod.yml</code> للإنتاج (api + web + db + nginx)، بدون Kubernetes.</p>
 <p><strong>السبب:</strong> هدف 10–50 مدرس لا يبرر تعقيد تنسيق حاويات. الترقية لاحقًا ممكنة لأن كل خدمة معزولة في Dockerfile.</p>
+<hr />
+<h2 id="d-25-rate-limiting-redis">D-25 · Rate limiting في ذاكرة العملية (مش Redis)<a class="headerlink" href="#d-25-rate-limiting-redis" title="Permanent link">&para;</a></h2>
+<p><strong>القرار:</strong> <code>RateLimitService</code> بعدّاد في الذاكرة (Map + نافذة زمنية)، والحراسة عبر <code>@RateLimit()</code> + <code>RateLimitGuard</code> عالمي.</p>
+<p><strong>السبب:</strong> الإصدار الحالي بيتشغل على حاوية API واحدة (Docker Compose)، والذاكرة كافية ومجانية بدون أي خدمة إضافية.
+التسجيل 5/ساعة لكل IP، والدخول 10/15 دقيقة لكل IP + بريد (عشان IP واحد ما يجربش حسابات كتير).</p>
+<p><strong>البديل المرفوض:</strong> Redis من الأول — تكلفة تشغيل وصيانة مش مبررة قبل وجود أكثر من نسخة API.</p>
+<p><strong>الأثر:</strong> لو الـAPI اتوسّع أفقيًا (أكثر من نسخة)، العدّاد لازم ينتقل لـRedis. ده مكتوب كتعليق في الكود ونقطة في <a href="../deployment/">التوسع</a>.</p>
+<hr />
+<h2 id="d-26-cors">D-26 · CORS صارم في الإنتاج (فشل مغلق)<a class="headerlink" href="#d-26-cors" title="Permanent link">&para;</a></h2>
+<p><strong>القرار:</strong> لو <code>NODE_ENV=production</code> و<code>CORS_ORIGINS</code> فاضي، الـAPI يرفض كل الأصول (<code>origin: false</code>) ويطبع تحذير في اللوج.</p>
+<p><strong>السبب:</strong> الخطأ الشائع إن الإعداد الفاضي يتحول لـ<code>*</code>، وده معناه أي موقع يقدر ينادي الـAPI بتوكن المستخدم.</p>
+<p><strong>الأثر:</strong> نشر جديد بدون <code>CORS_ORIGINS</code> هيرفض طلبات الواجهة لحد ما الإعداد يتظبط — مقصود، والفشل واضح في اللوج
+وفي <a href="../troubleshooting/">حل المشاكل</a>.</p>
+<hr />
+<h2 id="d-27-15">D-27 · كاش 15 ثانية لحالة الاشتراك مع إبطال فوري<a class="headerlink" href="#d-27-15" title="Permanent link">&para;</a></h2>
+<p><strong>القرار:</strong> <code>getSubscriptionState()</code> بيكاش النتيجة 15 ثانية لكل حساب، والإبطال صريح عند أي كتابة تغيّر الحالة
+(تعديل إعدادات الحساب، إنشاء/تأكيد فاتورة، تغيير الحالة من إدارة المنصة).</p>
+<p><strong>السبب:</strong> الحالة بتتحسب في كل طلب كتابة عن طريق <code>SubscriptionGuard</code> (3–4 استعلامات)، والحساب ما بيتغيرش كل ثانية.</p>
+<p><strong>الأثر:</strong> أسوأ حالة تأخير 15 ثانية لو الحالة اتغيرت من مسار مش بيبطّل الكاش (زي cron مستقبلي) — كل المسارات الحالية بتبطّل.</p>
 
 
 

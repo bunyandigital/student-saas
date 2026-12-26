@@ -1800,6 +1800,13 @@
 <li><strong>حالة الاشتراك ظاهرة دائمًا</strong> في الشريط الجانبي، وتنبيه أعلى الشاشة عند الإيقاف.</li>
 <li><strong>أخطاء عربية مفهومة</strong>: أي خطأ من الـAPI يظهر كصندوق أحمر بنصه العربي.</li>
 <li><strong>تأكيد قبل الأفعال الحساسة</strong>: اعتماد الحضور، اعتبار الناقص غائبًا، فتح حضور خارج الجدول، إعادة الفتح بسبب.</li>
+<li><strong>حماية من الانهيار</strong>: <code>ErrorBoundary</code> حول التطبيق كله — أي خطأ رندر يعرض رسالة عربية + «إعادة تحميل» بدل شاشة بيضاء.</li>
+<li><strong>عنوان لكل صفحة</strong>: <code>&lt;title&gt;</code> بيتغير مع المسار («الطلاب · منصة إدارة الطلاب»)، مفيد للتبويبات والتاريخ.</li>
+<li><strong>حالات تحميل صريحة</strong>: «جارٍ تحميل الطلاب…» بدل ما تظهر رسالة «مفيش بيانات» قبل وصول الرد.</li>
+<li><strong>ترقيم الصفحات</strong>: قائمة الطلاب 20 طالب لكل صفحة مع أزرار السابق/التالي وعدّاد الصفحات.</li>
+<li><strong>إتاحة الوصول</strong>: skip link «تخطَّ إلى المحتوى»، <code>main#main</code>، <code>nav</code> بـ<code>aria-label</code>، كل <code>label</code> مربوط بحقله بـ<code>htmlFor</code>/<code>id</code>،
+  <code>aria-label</code> لكل فلتر بحث/تاريخ، و<code>:focus-visible</code> واضح. الترتيب بالكيبورد بيبدأ بالـskip link.</li>
+<li><strong>الحركة</strong>: احترام <code>prefers-reduced-motion</code> — مفيش انتقالات لو المستخدم طالب كده.</li>
 </ul>
 <h2 id="5">5. التشغيل والتطوير<a class="headerlink" href="#5" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>npm<span class="w"> </span>run<span class="w"> </span>dev:web<span class="w">     </span><span class="c1"># http://localhost:5173</span>

@@ -1127,6 +1127,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#429-rate_limited" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        429 «محاولات كثيرة في وقت قصير» (RATE_LIMITED)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#401" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1214,6 +1225,17 @@
     <span class="md-ellipsis">
       
         وضع التجربة (TEST) والرسائل بتظهر «مرسلة» بدون وصول
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cors_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        الواجهة بتفتح في الإنتاج لكن كل الطلبات مرفوضة (CORS)
       
     </span>
   </a>
@@ -1558,6 +1580,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#429-rate_limited" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        429 «محاولات كثيرة في وقت قصير» (RATE_LIMITED)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#401" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1645,6 +1678,17 @@
     <span class="md-ellipsis">
       
         وضع التجربة (TEST) والرسائل بتظهر «مرسلة» بدون وصول
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cors_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        الواجهة بتفتح في الإنتاج لكن كل الطلبات مرفوضة (CORS)
       
     </span>
   </a>
@@ -1774,6 +1818,12 @@
 <li><code>CORS_ORIGINS</code> في <code>.env</code> لازم تحتوي عنوان الواجهة بالظبط (<code>http://localhost:5173</code>).</li>
 <li><code>VITE_API_URL</code> لازم يشاور على الـAPI (<code>http://localhost:3000/api/v1</code>).</li>
 </ul>
+<h3 id="429-rate_limited"><code>429</code> «محاولات كثيرة في وقت قصير» (<code>RATE_LIMITED</code>)<a class="headerlink" href="#429-rate_limited" title="Permanent link">&para;</a></h3>
+<ul>
+<li>الحدود: تسجيل 5/ساعة لكل IP، دخول 10/15 دقيقة لكل IP + بريد، دخول إدارة 5/15 دقيقة.</li>
+<li>الرد فيه <code>retryAfterSeconds</code> — استنى المدة دي أو غيّر IP في التطوير.</li>
+<li>في التطوير لو علّقت بسبب محاولات كتير: أعد تشغيل الـAPI (العدّاد في الذاكرة).</li>
+</ul>
 <h3 id="401"><code>401</code> بعد تسجيل الدخول<a class="headerlink" href="#401" title="Permanent link">&para;</a></h3>
 <ul>
 <li>التوكن في <code>localStorage</code> تحت المفتاح <code>student-saas-token</code>.</li>
@@ -1801,6 +1851,12 @@
 <strong>ملاحظة:</strong> <code>NO_RECIPIENT</code> مش فشل — مش بيأثر على اعتماد الحضور.</p>
 <h3 id="test">وضع التجربة (TEST) والرسائل بتظهر «مرسلة» بدون وصول<a class="headerlink" href="#test" title="Permanent link">&para;</a></h3>
 <p>ده مقصود: <code>sms_mode = TEST</code> بيحاكي الإرسال. فعّل <code>REAL</code> من الإعدادات بعد ضبط المزوّد.</p>
+<h3 id="cors_1">الواجهة بتفتح في الإنتاج لكن كل الطلبات مرفوضة (CORS)<a class="headerlink" href="#cors_1" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>CORS_ORIGINS</code> لازم يكون فيه دومين الواجهة بالظبط. لو فاضي و<code>NODE_ENV=production</code>، الـAPI بيرفض كل الأصول بقصد (D-26)
+  وبيطبع تحذير في اللوج: <code>CORS_ORIGINS is empty in production</code>.</li>
+<li>بعد تعديل <code>.env</code> لازم إعادة تشغيل الحاوية: <code>docker compose -f docker-compose.prod.yml up -d api</code>.</li>
+</ul>
 <h2 id="3">3. مشاكل النشر<a class="headerlink" href="#3" title="Permanent link">&para;</a></h2>
 <h3 id="api-restart">الحاوية <code>api</code> بتعمل restart متكرر<a class="headerlink" href="#api-restart" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>-f<span class="w"> </span>docker-compose.prod.yml<span class="w"> </span>logs<span class="w"> </span>api<span class="w"> </span>--tail<span class="w"> </span><span class="m">100</span>

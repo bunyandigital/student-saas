@@ -714,6 +714,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#31-rate-limiting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 حدود المحاولات (Rate limiting)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#4" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1352,6 +1363,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#31-rate-limiting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 حدود المحاولات (Rate limiting)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#4" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1447,6 +1469,11 @@
 <td>على مسارات الكتابة</td>
 <td>يمنع الإضافة/الرسائل لو الحالة <code>RESTRICTED</code> أو <code>ARCHIVED</code></td>
 </tr>
+<tr>
+<td><code>RateLimitGuard</code></td>
+<td>أول حارس عالمي</td>
+<td>يطبّق <code>@RateLimit()</code> على المسارات الحساسة ويرجّع <code>429</code> عند التجاوز</td>
+</tr>
 </tbody>
 </table>
 <div class="admonition tip">
@@ -1454,8 +1481,38 @@
 <p>لو تركنا الحماية اختيارية، أول endpoint جديد هيتنسى. الـGuard العالمي يعني <strong>الافتراضي محمي</strong>،
 والاستثناء يحتاج <code>@Public()</code> صريح.</p>
 </div>
+<h2 id="31-rate-limiting">3.1 حدود المحاولات (Rate limiting)<a class="headerlink" href="#31-rate-limiting" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>المسار</th>
+<th>الحد</th>
+<th>المفتاح</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>POST /auth/register</code></td>
+<td>5 / ساعة</td>
+<td>IP</td>
+</tr>
+<tr>
+<td><code>POST /auth/login</code></td>
+<td>10 / 15 دقيقة</td>
+<td>IP + البريد</td>
+</tr>
+<tr>
+<td><code>POST /auth/super/login</code></td>
+<td>5 / 15 دقيقة</td>
+<td>IP</td>
+</tr>
+</tbody>
+</table>
+<p>التجاوز يرجّع <code>429</code> مع <code>code: RATE_LIMITED</code> و<code>retryAfterSeconds</code>، والواجهة بتعرض الرسالة العربية.
+العدّاد في ذاكرة العملية (قرار <a href="../../decisions/">D-25</a>) — كافي لحاوية واحدة، ولازم ينتقل لـRedis عند التوسع الأفقي.</p>
 <h2 id="4">4. دورة حياة الاشتراك<a class="headerlink" href="#4" title="Permanent link">&para;</a></h2>
-<p>الحالة بتتحسب في <code>TenantsService.getSubscriptionState()</code>:</p>
+<p>الحالة بتتحسب في <code>TenantsService.getSubscriptionState()</code>، والنتيجة بتتكاش 15 ثانية لكل حساب مع إبطال فوري
+عند أي تغيير (قرار <a href="../../decisions/">D-27</a>) — عشان الـGuard ما يعملش 3–4 استعلامات في كل طلب كتابة:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>dueDate      = (أول دورة) نهاية التجربة = createdAt + 7 أيام
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>             = (بعد كده) بداية الدورة الشهرية = ذكرى الإنشاء
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>graceEndsAt  = dueDate + gracePeriodDays (افتراضي 5)
